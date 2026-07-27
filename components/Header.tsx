@@ -7,7 +7,7 @@ import { Logo } from "./Logo";
 import { Button } from "./Button";
 import { Icon } from "./Icon";
 import { cn } from "@/lib/cn";
-import { site, navLinks } from "@/lib/site";
+import { navLinks, type Site } from "@/lib/site";
 
 /**
  * Site header — sticky, responsive.
@@ -18,9 +18,23 @@ import { site, navLinks } from "@/lib/site";
  *   [mobile menu]  full-screen slide-down with nav + phone CTA
  *
  * The phone number is the most important conversion element — it is present
- * and tappable at every breakpoint. Click-to-call uses site.phone.href.
+ * and tappable at every breakpoint. Click-to-call uses phone.href.
+ *
+ * This is a client component (scroll state + mobile menu), so the live company
+ * facts arrive as props from the root layout rather than being read from the
+ * config store here.
  */
-export function Header() {
+export function Header({
+  name,
+  phone,
+  serviceRegion,
+  emergencyNote,
+}: {
+  name: string;
+  phone: Site["phone"];
+  serviceRegion: string;
+  emergencyNote: string;
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -57,19 +71,19 @@ export function Header() {
         <div className="container-site flex h-10 items-center justify-between text-xs">
           <div className="flex items-center gap-2 font-mono uppercase tracking-[0.18em]">
             <Icon name="MapPin" size={14} className="text-[var(--color-copper-300)]" />
-            <span>Serving {site.serviceRegion}</span>
+            <span>Serving {serviceRegion}</span>
           </div>
           <div className="flex items-center gap-6">
             <span className="flex items-center gap-2">
               <Icon name="ShieldCheck" size={14} className="text-[var(--color-copper-300)]" />
-              {site.emergencyNote}
+              {emergencyNote}
             </span>
             <a
-              href={site.phone.href}
+              href={phone.href}
               className="flex items-center gap-2 font-semibold text-[var(--color-chalk-50)] transition-colors hover:text-[var(--color-copper-300)]"
             >
               <Icon name="Phone" size={14} />
-              {site.phone.display}
+              {phone.display}
             </a>
           </div>
         </div>
@@ -85,8 +99,8 @@ export function Header() {
         )}
       >
         <div className="container-site flex h-[4.5rem] items-center justify-between gap-4 py-3">
-          <Link href="/" aria-label={`${site.name} — home`} className="shrink-0">
-            <Logo />
+          <Link href="/" aria-label={`${name} — home`} className="shrink-0">
+            <Logo name={name} />
           </Link>
 
           {/* Desktop nav */}
@@ -117,19 +131,19 @@ export function Header() {
           {/* Right-side actions */}
           <div className="flex items-center gap-2 sm:gap-3">
             <a
-              href={site.phone.href}
+              href={phone.href}
               className="hidden items-center gap-2 rounded-[var(--radius-sm)] px-3 py-2 text-sm font-bold text-[var(--color-slate-800)] transition-colors hover:text-[var(--color-copper-600)] sm:flex xl:hidden"
             >
               <Icon name="Phone" size={16} className="text-[var(--color-copper-500)]" />
-              {site.phone.display}
+              {phone.display}
             </a>
             <Button href="/contact" size="md" className="hidden sm:inline-flex">
               Free estimate
             </Button>
             {/* Phone-only compact call button */}
             <a
-              href={site.phone.href}
-              aria-label={`Call ${site.name} at ${site.phone.display}`}
+              href={phone.href}
+              aria-label={`Call ${name} at ${phone.display}`}
               className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-copper-500)] text-white shadow-[var(--shadow-copper)] sm:hidden"
             >
               <Icon name="Phone" size={18} />
@@ -175,9 +189,9 @@ export function Header() {
           ))}
 
           <div className="mt-5 flex flex-col gap-3">
-            <Button href={site.phone.href} size="lg" block>
+            <Button href={phone.href} size="lg" block>
               <Icon name="Phone" size={18} />
-              Call {site.phone.display}
+              Call {phone.display}
             </Button>
             <Button href="/contact" variant="outline" size="lg" block>
               Request a free estimate

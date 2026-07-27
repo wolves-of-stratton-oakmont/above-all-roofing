@@ -3,6 +3,7 @@ import { SectionHeader } from "@/components/SectionHeader";
 import { Icon } from "@/components/Icon";
 import { Reveal } from "@/components/Reveal";
 import { trustSignals } from "@/lib/trust";
+import { getSite } from "@/lib/liveConfig";
 
 /**
  * WhyAboveAll — the four trust pillars on a slate band with the faint blueprint
@@ -10,7 +11,9 @@ import { trustSignals } from "@/lib/trust";
  * left, the four `trustSignals` pillars stack on the right. The dark band gives
  * the page a structural "core" between the lighter content sections.
  */
-export function WhyAboveAll() {
+export async function WhyAboveAll() {
+  const site = await getSite();
+
   return (
     <section className="relative overflow-hidden bg-[var(--color-slate-800)] py-20 text-[var(--color-chalk-100)] sm:py-28">
       {/* blueprint grid texture */}
@@ -45,7 +48,7 @@ export function WhyAboveAll() {
         <div className="order-1 lg:order-2">
           <SectionHeader
             tone="onDark"
-            eyebrow="Why Above All"
+            eyebrow={`Why ${site.shortName}`}
             title="The roofer you'd recommend to your neighbour"
             intro="No hype, no fake urgency. Just licensed, insured work, an honest assessment, and a written guarantee you can hold us to."
             maxWidth={false}

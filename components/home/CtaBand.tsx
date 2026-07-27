@@ -1,7 +1,7 @@
 import { Button } from "@/components/Button";
 import { Icon } from "@/components/Icon";
 import { Reveal } from "@/components/Reveal";
-import { site } from "@/lib/site";
+import { getSite } from "@/lib/liveConfig";
 import { cn } from "@/lib/cn";
 
 /**
@@ -14,7 +14,7 @@ import { cn } from "@/lib/cn";
  * Shared across home / services index / service detail. Pass `roofline={false}`
  * on inner pages so the gable cut is reserved for the home page's hero pairing.
  */
-export function CtaBand({
+export async function CtaBand({
   title = "Get an honest answer about your roof",
   intro = "Book a free, no-obligation assessment. We'll get on the roof, show you what we find, and put a clear, written estimate in your hands — repair or replacement.",
   roofline = false,
@@ -23,6 +23,7 @@ export function CtaBand({
   intro?: string;
   roofline?: boolean;
 }) {
+  const site = await getSite();
   return (
     <section
       className={cn(

@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Section } from "@/components/Section";
 import { Eyebrow } from "@/components/SectionHeader";
 import { Reveal } from "@/components/Reveal";
+import { getSite } from "@/lib/liveConfig";
 
 /**
  * Our story — honest, locally grounded narrative paired with a craftsmanship
@@ -9,7 +10,9 @@ import { Reveal } from "@/components/Reveal";
  * The copy is editable by the owner; everything here is true of a small,
  * licensed, insured local roofer.
  */
-export function AboutStory() {
+export async function AboutStory() {
+  const site = await getSite();
+
   return (
     <Section spacing="lg">
       <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
@@ -42,7 +45,7 @@ export function AboutStory() {
 
           <div className="mt-6 max-w-prose space-y-5 text-lg leading-relaxed text-[var(--color-slate-600)]">
             <p>
-              Above All Roofing was built on a simple idea: a roof is the one
+              {site.name} was built on a simple idea: a roof is the one
               part of a house you can&rsquo;t afford to get wrong, and most
               homeowners are asked to trust it to someone they just met. We set
               out to be the roofer people in our own community would actually

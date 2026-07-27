@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { site } from "@/lib/site";
+import { getSite } from "@/lib/liveConfig";
 import { serviceSlugs } from "@/lib/services";
 
 /**
@@ -13,7 +13,8 @@ import { serviceSlugs } from "@/lib/services";
  * conversion + service pages, then supporting pages.
  */
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const site = await getSite();
   const base = site.url.replace(/\/$/, "");
   const lastModified = new Date();
 

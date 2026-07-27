@@ -6,17 +6,24 @@ import { Icon } from "@/components/Icon";
 import { AboutHero } from "@/components/about/AboutHero";
 import { AboutStory } from "@/components/about/AboutStory";
 import { TrustPillars } from "@/components/about/TrustPillars";
-import { site } from "@/lib/site";
-import { primaryArea, nearbyAreas } from "@/lib/serviceAreas";
+import { getSite, getAreaGroups } from "@/lib/liveConfig";
 
-export const metadata: Metadata = {
-  title: "About Us",
-  description:
-    "Above All Roofing is a locally owned, licensed and insured roofing company serving the Greater Hamilton and Niagara region. Meet the crew and our approach to honest, quality roofing.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getSite();
+
+  return {
+    title: "About Us",
+    description: `${site.name} is a locally owned, licensed and insured roofing company serving the ${site.serviceRegion}. Meet the crew and our approach to honest, quality roofing.`,
+  };
+}
 
 // ABOUT — Wave 2 (DALE). Honest company story; no fabricated years/awards/counts.
-export default function AboutPage() {
+export default async function AboutPage() {
+  const [site, { primaryArea, nearbyAreas }] = await Promise.all([
+    getSite(),
+    getAreaGroups(),
+  ]);
+
   return (
     <>
       <AboutHero />

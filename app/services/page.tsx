@@ -6,21 +6,25 @@ import { ServiceCard } from "@/components/services/ServiceCard";
 import { ProcessSequence } from "@/components/home/ProcessSequence";
 import { CtaBand } from "@/components/home/CtaBand";
 import { services } from "@/lib/services";
-import { site } from "@/lib/site";
+import { getSite } from "@/lib/liveConfig";
 
-export const metadata: Metadata = {
-  title: "Roofing Services",
-  description:
-    "Asphalt shingle replacement, roof repair, flat roofing, eavestrough, skylights, attic ventilation and 24/7 emergency roof service across the Hamilton–Niagara region.",
-  alternates: { canonical: "/services" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getSite();
+
+  return {
+    title: "Roofing Services",
+    description: `Asphalt shingle replacement, roof repair, flat roofing, eavestrough, skylights, attic ventilation and 24/7 emergency roof service across the ${site.serviceRegion}.`,
+    alternates: { canonical: "/services" },
+  };
+}
 
 /**
  * SERVICES (index) — every service from lib/services rendered as a rich card,
  * linking through to its /services/[slug] detail page. Slate page header (the
  * single h1), the full grid, the shared 01–05 process strip, then a CTA band.
  */
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const site = await getSite();
   return (
     <>
       {/* Page header */}

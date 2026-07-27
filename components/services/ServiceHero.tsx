@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/Button";
 import { Icon } from "@/components/Icon";
-import { site } from "@/lib/site";
+import { getSite } from "@/lib/liveConfig";
 import type { Service } from "@/lib/services";
 
 /**
@@ -12,7 +12,8 @@ import type { Service } from "@/lib/services";
  * description, and both CTAs. The image carries a slate scrim on its left edge
  * so the seam into the band is seamless.
  */
-export function ServiceHero({ service }: { service: Service }) {
+export async function ServiceHero({ service }: { service: Service }) {
+  const site = await getSite();
   return (
     <section className="relative isolate overflow-hidden bg-[var(--color-slate-800)] text-[var(--color-chalk-100)]">
       {/* hero image — full-bleed on the right, scrimmed into the slate */}

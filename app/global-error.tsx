@@ -42,7 +42,10 @@ export default function GlobalError({
           WebkitFontSmoothing: "antialiased",
         }}
       >
-        <title>Something went wrong | Above All Roofing</title>
+        {/* Brand-neutral on purpose: this boundary replaces the root layout when
+            that layout has itself failed, so the live company name from the
+            config store is not reliably available here. */}
+        <title>Something went wrong</title>
 
         <main style={{ maxWidth: "34rem", width: "100%", textAlign: "center" }}>
           {/* Roof-pitch mark — the Ridgeline signature, inline so it never
@@ -146,8 +149,11 @@ export default function GlobalError({
               </button>
             ) : null}
 
+            {/* Points at /contact rather than a hardcoded number: the real phone
+                number lives in the runtime config, which this boundary cannot
+                read. Plain <a> for the same full-reload reason as below. */}
             <a
-              href="tel:+19053995670"
+              href="/contact"
               style={{
                 display: "inline-flex",
                 alignItems: "center",
@@ -162,7 +168,7 @@ export default function GlobalError({
                 backgroundColor: "#FBFCFD",
               }}
             >
-              Call 905-399-5670
+              Contact us
             </a>
 
             {/* Plain <a> on purpose: this boundary replaces the root layout

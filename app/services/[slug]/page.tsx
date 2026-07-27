@@ -11,7 +11,7 @@ import { CtaBand } from "@/components/home/CtaBand";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { serviceSchema } from "@/components/seo/schemas";
 import { services, getService, serviceSlugs } from "@/lib/services";
-import { site } from "@/lib/site";
+import { getSite } from "@/lib/liveConfig";
 
 /**
  * SERVICE DETAIL — Above All Roofing.
@@ -37,6 +37,8 @@ export async function generateMetadata({
   const { slug } = await params;
   const service = getService(slug);
   if (!service) return { title: "Service not found" };
+  const site = await getSite();
+
   return {
     title: service.title,
     description: service.shortDescription,
@@ -57,11 +59,12 @@ export default async function ServiceDetailPage({
   const { slug } = await params;
   const service = getService(slug);
   if (!service) notFound();
+  const site = await getSite();
 
   return (
     <>
       {/* Service structured data (provider → the business node) — VEGA, Wave 3. */}
-      <JsonLd data={serviceSchema(service)} />
+      <JsonLd data={await serviceSchema(service)} />
       <ServiceHero service={service} />
 
       {/* Long description + inclusions */}

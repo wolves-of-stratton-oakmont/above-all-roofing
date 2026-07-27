@@ -2,7 +2,7 @@ import { Section } from "./Section";
 import { SectionHeader } from "./SectionHeader";
 import { Button } from "./Button";
 import { Icon } from "./Icon";
-import { site } from "@/lib/site";
+import { getSite } from "@/lib/liveConfig";
 
 /**
  * PageStub — shared scaffold for Wave 1 route stubs.
@@ -12,7 +12,7 @@ import { site } from "@/lib/site";
  * Wave 2 owners REPLACE their page's contents entirely; this component and
  * its usages will naturally disappear as pages are implemented.
  */
-export function PageStub({
+export async function PageStub({
   eyebrow,
   title,
   intro,
@@ -26,6 +26,7 @@ export function PageStub({
   owner: string;
   children?: React.ReactNode;
 }) {
+  const site = await getSite();
   return (
     <>
       <Section tone="slate" spacing="md">

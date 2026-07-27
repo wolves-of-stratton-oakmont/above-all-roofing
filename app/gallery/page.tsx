@@ -4,17 +4,23 @@ import { SectionHeader } from "@/components/SectionHeader";
 import { Button } from "@/components/Button";
 import { Icon } from "@/components/Icon";
 import { GalleryGrid } from "@/components/gallery/GalleryGrid";
-import { site } from "@/lib/site";
+import { getSite, getAreaGroups } from "@/lib/liveConfig";
 
-export const metadata: Metadata = {
-  title: "Project Gallery",
-  description:
-    "See the kind of roofing work Above All Roofing does across Stoney Creek, Hamilton, Burlington and the Niagara region — shingle replacements, flat roofs, flashing, skylights and repairs.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const [site, { names }] = await Promise.all([getSite(), getAreaGroups()]);
+
+  return {
+    title: "Project Gallery",
+    description: `See the kind of roofing work ${site.name} does across ${names
+      .slice(0, 3)
+      .join(", ")} and the ${site.serviceRegion} — shingle replacements, flat roofs, flashing, skylights and repairs.`,
+  };
+}
 
 // GALLERY — Wave 2 (DALE). The visual centrepiece: a curated, editorial grid
 // with honest, specific captions and an accessible lightbox.
-export default function GalleryPage() {
+export default async function GalleryPage() {
+  const site = await getSite();
   return (
     <>
       <Section tone="slate" spacing="md">

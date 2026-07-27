@@ -3,10 +3,10 @@ import { Section } from "@/components/Section";
 import { SectionHeader } from "@/components/SectionHeader";
 import { Reveal } from "@/components/Reveal";
 import { Icon } from "@/components/Icon";
-import { site } from "@/lib/site";
-import { serviceAreaNames } from "@/lib/serviceAreas";
+import { getSite, getAreaGroups } from "@/lib/liveConfig";
 import { EstimateForm } from "@/components/contact/EstimateForm";
 import { ContactRail } from "@/components/contact/ContactRail";
+import { buildCityOptions } from "@/components/contact/schema";
 
 /**
  * CONTACT — "Get a free estimate". Owned by VEGA.
@@ -18,14 +18,24 @@ import { ContactRail } from "@/components/contact/ContactRail";
  * configured server-side (see app/api/contact/route.ts).
  */
 
-export const metadata: Metadata = {
-  title: "Contact & Free Estimate",
-  description:
-    "Request a free, no-obligation roofing estimate from Above All Roofing, or call 905-399-5670. Serving Stoney Creek, Hamilton, Burlington and the Niagara region.",
-  alternates: { canonical: "/contact" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const [site, { names }] = await Promise.all([getSite(), getAreaGroups()]);
 
-export default function ContactPage() {
+  return {
+    title: "Contact & Free Estimate",
+    description: `Request a free, no-obligation roofing estimate from ${site.name}, or call ${site.phone.display}. Serving ${names
+      .slice(0, 3)
+      .join(", ")} and the ${site.serviceRegion}.`,
+    alternates: { canonical: "/contact" },
+  };
+}
+
+export default async function ContactPage() {
+  const [site, { names: serviceAreaNames }] = await Promise.all([
+    getSite(),
+    getAreaGroups(),
+  ]);
+
   return (
     <>
       {/* 1 — Page header (slate band, single h1) */}
@@ -45,7 +55,11 @@ export default function ContactPage() {
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
           {/* Form is the client island; rail is static. */}
           <Reveal>
-            <EstimateForm />
+            <EstimateForm
+              phoneDisplay={site.phone.display}
+              phoneHref={site.phone.href}
+              cityOptions={buildCityOptions(serviceAreaNames)}
+            />
           </Reveal>
 
           {/* Semantic landmark lives on the real element; Reveal only animates,
@@ -64,7 +78,7 @@ export default function ContactPage() {
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <SectionHeader
               eyebrow="Service area"
-              title="Roofing across the Hamilton & Niagara region"
+              title={`Roofing across the ${site.serviceRegion}`}
               intro={`Based in ${site.primaryCity}, we cover the towns below. Don't see yours? It's worth a call — we likely still reach you.`}
               maxWidth={false}
               className="max-w-2xl"

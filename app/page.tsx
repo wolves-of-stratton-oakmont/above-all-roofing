@@ -23,11 +23,11 @@ import { localBusinessSchema } from "@/components/seo/schemas";
  * Title/description are inherited from the root layout's metadata defaults
  * (canonical "/" is set there), so no per-page metadata export is needed here.
  */
-export default function HomePage() {
+export default async function HomePage() {
   return (
     <>
       {/* LocalBusiness (RoofingContractor) structured data — VEGA, Wave 3. */}
-      <JsonLd data={localBusinessSchema()} />
+      <JsonLd data={await localBusinessSchema()} />
       <HomeHero />
       <TrustStrip />
       <ServicesOverview />
