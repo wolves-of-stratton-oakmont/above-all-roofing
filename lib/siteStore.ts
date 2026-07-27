@@ -83,18 +83,27 @@ function hasEdgeConfigWrite(): boolean {
 /** Describe the active driver so the panel can tell the truth about it. */
 export function storeStatus(): StoreStatus {
   if (hasEdgeConfigRead()) {
-    return hasEdgeConfigWrite()
-      ? {
-          driver: "edge-config",
-          writable: true,
-          detail: "Vercel Edge Config — saves go live globally within seconds.",
-        }
-      : {
-          driver: "edge-config",
-          writable: false,
-          detail:
-            "Edge Config is readable but not writable: set EDGE_CONFIG_ID and VERCEL_API_TOKEN to enable saving.",
-        };
+    if (hasEdgeConfigWrite()) {
+      return {
+        driver: "edge-config",
+        writable: true,
+        detail: "Vercel Edge Config — saves go live globally within seconds.",
+      };
+    }
+    // Name ONLY what is actually missing. Listing both variables when one is
+    // already set sends whoever is fixing this to re-check something correct.
+    const missing = [
+      !process.env.EDGE_CONFIG_ID && "EDGE_CONFIG_ID",
+      !process.env.VERCEL_API_TOKEN && "VERCEL_API_TOKEN",
+    ].filter(Boolean);
+
+    return {
+      driver: "edge-config",
+      writable: false,
+      detail:
+        `Edge Config is readable but not writable — saving is disabled. Missing: ${missing.join(" and ")}. ` +
+        `Create a token at vercel.com/account/settings/tokens, add it to the project's environment variables, then redeploy.`,
+    };
   }
   return {
     driver: "file",
