@@ -14,18 +14,44 @@
  *      `revalidatePath("/", "layout")` invalidates every prerendered page under
  *      the root layout. Both are needed: the tag alone refreshes the data, the
  *      path sweep guarantees no already-rendered HTML survives with the old name.
+ *   5. Re-warm. Invalidation is cheap, but the FIRST visitor to each route then
+ *      pays for its regeneration. On a sales call that reads as "the site is
+ *      slow": you save, click through three pages, and each one stalls once.
+ *      So after the response is sent we fetch every route ourselves, which
+ *      rebuilds them in the background. By the time the prospect opens the
+ *      link, every page is already warm.
  */
 
 import { revalidatePath, revalidateTag } from "next/cache";
+import { after } from "next/server";
+import { headers } from "next/headers";
 import { z } from "zod";
 import { isValidOpsKey } from "@/lib/opsAuth";
-import { siteDefaults } from "@/lib/site";
+import { siteDefaults, navLinks } from "@/lib/site";
 import type { SaveState } from "@/app/ops/saveState";
 import {
   SITE_CONFIG_TAG,
   writeOverrides,
   type SiteOverrides,
 } from "@/lib/siteStore";
+
+/**
+ * Rebuild every public route in the background. Runs via `after()`, so it does
+ * not delay the panel's response — the save reports success immediately and the
+ * warming happens afterwards.
+ */
+async function warmRoutes(origin: string): Promise<void> {
+  const paths = [...new Set([...navLinks.map((l) => l.href), "/contact"])];
+
+  await Promise.allSettled(
+    paths.map((p) =>
+      fetch(`${origin}${p}`, {
+        cache: "no-store",
+        headers: { "user-agent": "site-config-warmer" },
+      }),
+    ),
+  );
+}
 
 /** An optional single-line field: blank clears the override. */
 const optionalLine = (max: number, label: string) =>
@@ -135,6 +161,18 @@ export async function saveSiteConfig(
   // for the few milliseconds a re-render costs.
   revalidateTag(SITE_CONFIG_TAG, { expire: 0 });
   revalidatePath("/", "layout");
+
+  // Rebuild every route in the background so no visitor pays the regeneration
+  // cost. `after()` runs once the response has been sent, so the panel still
+  // reports "live" the moment the write lands.
+  try {
+    const h = await headers();
+    const host = h.get("x-forwarded-host") ?? h.get("host");
+    const proto = h.get("x-forwarded-proto") ?? "https";
+    if (host) after(() => warmRoutes(`${proto}://${host}`));
+  } catch {
+    // Warming is an optimisation, never a reason to report a failed save.
+  }
 
   const liveName = parsed.data.name ?? siteDefaults.name;
   return {
