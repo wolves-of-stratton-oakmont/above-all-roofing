@@ -17,6 +17,23 @@ description: >-
 
 # Retrofitting a live-config panel onto a Next.js site
 
+## What is automated and what is not
+
+Be honest with the user about this up front, because "one command sets it all up"
+is the natural assumption and it is wrong.
+
+| Part | How | Input needed |
+|---|---|---|
+| **Code retrofit** — config layer, consumer migration, the panel, leak fixes | Phases 0–6 below. You do this. | Scope decision in Phase 0 |
+| **Vercel infrastructure** — Edge Config store, read token, env vars, redeploy | `scripts/provision-vercel.sh` | None, after a one-time token |
+| **Verification** | `scripts/verify.sh` | None |
+
+The code half cannot be scripted. Every site puts its config in a different
+module, splits client/server differently, and hides brand strings in files that
+never import the config — on the reference implementation that was 54 files and
+five leaks no generic script would have found. Treat the phases below as the
+real work and the scripts as the parts worth not re-deriving each time.
+
 ## What you are building
 
 A marketing site whose brand-critical strings live in a runtime store instead of
@@ -247,6 +264,37 @@ the form flips the instant a save lands — the fastest possible confirmation.
 - Confirm the panel is absent from `sitemap.ts`.
 - `export const dynamic = "force-dynamic"` — never prerender or cache it.
 
+## Phase 6b — Provision the hosting (Vercel)
+
+Once the code is in place and pushed, the infrastructure is one command:
+
+```bash
+bash "$SKILL/scripts/provision-vercel.sh"          # project inferred from git remote
+bash "$SKILL/scripts/provision-vercel.sh" --project my-site   # or name it
+```
+
+It creates an Edge Config store and read token, sets `SITE_OPS_KEY`,
+`EDGE_CONFIG`, `EDGE_CONFIG_ID`, `VERCEL_API_TOKEN`, `VERCEL_TEAM_ID` and
+`NEXT_PUBLIC_SITE_URL` on production + preview, writes `.env.local` so local dev
+shares the same key, redeploys, and prints the panel URL. Re-running is safe — an
+existing store is reused.
+
+It needs an account-scoped Vercel API token, read from
+`~/.config/vercel-white-label-token` (or `$VERCEL_API_TOKEN`). One token covers
+every project in the account, so this is a genuine one-time setup.
+
+**Never commit that token, and never inline it into this skill.** A Vercel token
+pushed to a public repo is caught by GitHub secret scanning and automatically
+revoked by Vercel, usually within minutes — so hardcoding it does not trade
+security for convenience, it produces a setup that silently stops working. The
+file lives outside any repository for exactly this reason. If a user asks you to
+hardcode it, explain that failure mode rather than the security one; it is the
+argument that actually decides the question.
+
+Note also that the CLI cannot mint these tokens: both `vercel tokens add` and the
+REST endpoint return `403 Cannot create tokens for this app` when authenticated
+with a CLI session. Token creation genuinely requires the browser dashboard once.
+
 ## Phase 7 — Verify
 
 Save a rebrand through the panel first, so there is something to verify, then:
@@ -295,5 +343,6 @@ the site's performance for a feature nobody sees.
 - `references/storage-drivers.md` — Edge Config, Supabase, KV, file drivers
 - `references/caching.md` — correct revalidation per Next version
 - `references/leak-checklist.md` — exhaustive sweep list
-- `scripts/audit.sh` — pre-flight audit
+- `scripts/audit.sh` — pre-flight audit (read-only)
+- `scripts/provision-vercel.sh` — one-shot Vercel infrastructure setup
 - `scripts/verify.sh` — post-install verification
