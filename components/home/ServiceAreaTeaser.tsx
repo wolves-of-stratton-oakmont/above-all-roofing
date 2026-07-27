@@ -5,8 +5,7 @@ import { SectionHeader } from "@/components/SectionHeader";
 import { Button } from "@/components/Button";
 import { Icon } from "@/components/Icon";
 import { Reveal } from "@/components/Reveal";
-import { primaryArea, nearbyAreas } from "@/lib/serviceAreas";
-import { site } from "@/lib/site";
+import { getSite, getAreaGroups } from "@/lib/liveConfig";
 
 /**
  * ServiceAreaTeaser — grounds the brand locally. The primary city is called out
@@ -14,7 +13,12 @@ import { site } from "@/lib/site";
  * full /service-areas page. Reinforces "locally owned & accountable" without any
  * fabricated project counts.
  */
-export function ServiceAreaTeaser() {
+export async function ServiceAreaTeaser() {
+  const [site, { primaryArea, nearbyAreas }] = await Promise.all([
+    getSite(),
+    getAreaGroups(),
+  ]);
+
   return (
     <Section spacing="lg">
       <div className="grid items-center gap-12 lg:grid-cols-2">
@@ -23,7 +27,7 @@ export function ServiceAreaTeaser() {
           <div className="relative aspect-[16/11] overflow-hidden rounded-[var(--radius-lg)] shadow-[var(--shadow-md)]">
             <Image
               src="/images/areas/region.jpg"
-              alt="Aerial view of a residential neighbourhood's rooftops in the Hamilton–Niagara region"
+              alt="Aerial view of a residential neighbourhood's rooftops"
               fill
               sizes="(min-width: 1024px) 34rem, 100vw"
               className="object-cover"
@@ -39,7 +43,7 @@ export function ServiceAreaTeaser() {
         <div>
           <SectionHeader
             eyebrow="Where we work"
-            title={`Roofing across ${site.serviceRegion}`}
+            title={`Roofing across the ${site.serviceRegion}`}
             intro={primaryArea.blurb}
             maxWidth={false}
           />

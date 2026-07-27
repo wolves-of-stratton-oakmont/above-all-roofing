@@ -26,12 +26,11 @@ import { z } from "zod";
 import { Button } from "@/components/Button";
 import { Icon } from "@/components/Icon";
 import { cn } from "@/lib/cn";
-import { site } from "@/lib/site";
 import {
-  estimateSchema,
-  cityOptions,
+  makeEstimateSchema,
   serviceOptions,
   type EstimateField,
+  type SelectOption,
 } from "./schema";
 
 type FieldErrors = Partial<Record<EstimateField, string>>;
@@ -54,7 +53,16 @@ const fieldBase =
   "transition-colors duration-[var(--dur-fast)] " +
   "focus:border-[var(--color-copper-500)] focus:bg-white";
 
-export function EstimateForm() {
+export function EstimateForm({
+  phoneDisplay,
+  phoneHref,
+  cityOptions,
+}: {
+  phoneDisplay: string;
+  phoneHref: string;
+  /** Built from the live service areas by the parent server component. */
+  cityOptions: SelectOption[];
+}) {
   const [values, setValues] = useState<typeof EMPTY_FORM>(EMPTY_FORM);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -86,7 +94,7 @@ export function EstimateForm() {
     setFormError(null);
 
     // --- Client-side validation against the shared contract ----------------
-    const result = estimateSchema.safeParse(values);
+    const result = makeEstimateSchema(cityOptions).safeParse(values);
     if (!result.success) {
       const { fieldErrors, formErrors } = z.flattenError(result.error);
       const mapped: FieldErrors = {};
@@ -147,7 +155,7 @@ export function EstimateForm() {
       setStatus("error");
       setFormError(
         "We couldn't reach our server just now. Please try again in a moment, or call us at " +
-          site.phone.display +
+          phoneDisplay +
           ".",
       );
       requestAnimationFrame(() => formErrorRef.current?.focus());
@@ -196,9 +204,9 @@ export function EstimateForm() {
         </p>
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <Button href={site.phone.href} size="lg">
+          <Button href={phoneHref} size="lg">
             <Icon name="Phone" size={18} aria-hidden />
-            Call {site.phone.display}
+            Call {phoneDisplay}
           </Button>
           <button
             type="button"

@@ -7,18 +7,23 @@ import { Icon } from "@/components/Icon";
 import { Reveal } from "@/components/Reveal";
 import { AreaCard } from "@/components/areas/AreaCard";
 import { LocalConditions } from "@/components/areas/LocalConditions";
-import { site } from "@/lib/site";
-import { primaryArea, nearbyAreas, serviceAreaNames } from "@/lib/serviceAreas";
+import { getSite, getAreaGroups } from "@/lib/liveConfig";
 
-export const metadata: Metadata = {
-  title: "Service Areas",
-  description:
-    "Above All Roofing serves Stoney Creek, Hamilton, Burlington, Grimsby, Beamsville, Ancaster, Dundas, Waterdown, Oakville, Lincoln, Smithville, Vineland and the wider Niagara region.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const [site, { names }] = await Promise.all([getSite(), getAreaGroups()]);
+
+  return {
+    title: "Service Areas",
+    description: `${site.name} serves ${names.join(", ")} and the wider ${site.serviceRegion}.`,
+  };
+}
 
 // SERVICE AREAS — Wave 2 (DALE). primaryArea + nearbyAreas with genuinely local,
 // weather-aware copy. No fabricated project counts or addresses.
-export default function ServiceAreasPage() {
+export default async function ServiceAreasPage() {
+  const [site, { primaryArea, nearbyAreas, names: serviceAreaNames }] =
+    await Promise.all([getSite(), getAreaGroups()]);
+
   return (
     <>
       <Section tone="slate" spacing="md">
@@ -26,8 +31,8 @@ export default function ServiceAreasPage() {
           as="h1"
           tone="onDark"
           eyebrow="Where we work"
-          title="Roofing across the Hamilton & Niagara region"
-          intro={`From our home base in ${primaryArea.name}, we cover ${serviceAreaNames.length} communities from the lakeshore to the escarpment — and the areas in between.`}
+          title={`Roofing across the ${site.serviceRegion}`}
+          intro={`From our home base in ${primaryArea.name}, we cover ${serviceAreaNames.length} communities — and the areas in between.`}
         />
       </Section>
 
@@ -38,18 +43,17 @@ export default function ServiceAreasPage() {
           <Reveal>
             <Eyebrow>Home base</Eyebrow>
             <h2 className="mt-4 text-3xl text-[var(--color-slate-800)] sm:text-4xl">
-              {primaryArea.name}, Ontario
+              {primaryArea.name}, {site.region}
             </h2>
             <p className="mt-5 text-lg leading-relaxed text-[var(--color-slate-600)]">
               {primaryArea.blurb}
             </p>
             <p className="mt-4 leading-relaxed text-[var(--color-slate-600)]">
-              Stoney Creek runs from the Lake Ontario shoreline up to the
-              Niagara Escarpment, and the homes change as the land rises —
-              lakeside properties taking the wind, established streets in the
-              old village, and newer subdivisions climbing the mountain. We know
-              the housing stock and the weather that beats on it, because we
-              live and work here too.
+              The homes here are not all the same, and neither are their roofs —
+              established streets with steep pitches and detailed rooflines,
+              post-war bungalows, and newer subdivisions with wide, simple
+              spans. We know the local housing stock and the weather that beats
+              on it, because we live and work here too.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button href={site.phone.href} size="lg">
@@ -67,7 +71,7 @@ export default function ServiceAreasPage() {
               <div className="roofline-top relative aspect-[5/4] overflow-hidden rounded-[var(--radius-lg)] bg-[var(--color-slate-100)] pt-[var(--pitch-rise)] shadow-[var(--shadow-md)]">
                 <Image
                   src="/images/areas/stoney-creek.jpg"
-                  alt="A tree-lined residential street in Stoney Creek, Ontario, with detached homes"
+                  alt="A tree-lined residential street with detached homes"
                   fill
                   sizes="(max-width: 1024px) 100vw, 50vw"
                   className="object-cover"

@@ -1,7 +1,8 @@
 import { cn } from "@/lib/cn";
+import { splitBrand } from "@/lib/site";
 
 /**
- * Above All Roofing — brand lockup.
+ * Brand lockup.
  *
  * The mark is an asphalt-shingle gable seen in three-quarter view, built from
  * stacked, ascending "courses": a copper ridge cap (the part that sits ABOVE
@@ -10,13 +11,17 @@ import { cn } from "@/lib/cn";
  * symmetrical pyramid, and the copper cap echoes the site's copper "course
  * rule" signature. Geometry matches /public/logo*.svg and /app/icon.svg.
  *
- * The wordmark is live text — Archivo (display) for "ABOVE ALL" and IBM Plex
- * Mono for the spaced "ROOFING" label — so it inherits the loaded brand fonts
- * and stays crisp at every size.
+ * The wordmark is live text — Archivo (display) for the name and IBM Plex Mono
+ * for the spaced trade label — so it inherits the loaded brand fonts and stays
+ * crisp at every size. `splitBrand` decides where the name breaks across the two
+ * lines: "Above All Roofing" → "ABOVE ALL" over "ROOFING". A name with no
+ * recognisable trade word renders as a single-line wordmark rather than
+ * inventing a second line.
  *
  * API preserved from the Wave-1 placeholder so Header/Footer keep rendering:
+ *   name    : string                — company name; defaults to nothing rendered
  *   variant : "onLight" | "onDark"  — colour treatment for the surface
- *   full    : boolean               — show the "ROOFING" label (false = compact)
+ *   full    : boolean               — show the trade label (false = compact)
  *   className                       — forwarded to the root span
  *
  * Rendered aria-hidden (decorative): Header wraps it in a labelled home link,
@@ -24,19 +29,23 @@ import { cn } from "@/lib/cn";
  */
 
 type LogoProps = {
+  /** The live company name, from getSite(). */
+  name: string;
   /** Colour treatment for the surface it sits on. */
   variant?: "onLight" | "onDark";
-  /** Show the full lockup (with the "Roofing" label) vs. a compact lockup. */
+  /** Show the full lockup (with the trade label) vs. a compact lockup. */
   full?: boolean;
   className?: string;
 };
 
 export function Logo({
+  name,
   variant = "onLight",
   full = true,
   className,
 }: LogoProps) {
   const onDark = variant === "onDark";
+  const { word, label } = splitBrand(name);
 
   // Course colours flip per surface so the gable always reads with contrast;
   // the copper ridge cap is constant — it is the one bold note.
@@ -76,24 +85,26 @@ export function Logo({
         <rect x="4" y="33.7" width="40" height="3" rx="0.6" fill={courseOuter} />
       </svg>
 
-      {/* Wordmark — live Archivo + IBM Plex Mono so it inherits brand fonts. */}
+      {/* Wordmark — live Archivo + IBM Plex Mono so it inherits brand fonts.
+          Long names step down a size so the lockup never crowds the nav. */}
       <span className="inline-flex flex-col leading-[0.95]">
         <span
           className={cn(
-            "font-display text-[1.32rem] font-extrabold uppercase tracking-[-0.02em]",
+            "font-display font-extrabold uppercase tracking-[-0.02em]",
+            word.length > 14 ? "text-[1.05rem]" : "text-[1.32rem]",
             wordColour,
           )}
         >
-          Above All
+          {word}
         </span>
-        {full ? (
+        {full && label ? (
           <span
             className={cn(
               "font-mono text-[0.62rem] font-medium uppercase tracking-[0.38em]",
               labelColour,
             )}
           >
-            Roofing
+            {label}
           </span>
         ) : null}
       </span>

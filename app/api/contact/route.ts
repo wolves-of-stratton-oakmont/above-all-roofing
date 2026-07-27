@@ -23,8 +23,12 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { estimateSchema, type EstimateInput } from "@/components/contact/schema";
-import { site } from "@/lib/site";
+import {
+  makeEstimateSchema,
+  buildCityOptions,
+  type EstimateInput,
+} from "@/components/contact/schema";
+import { getSite, getAreaGroups } from "@/lib/liveConfig";
 
 export const runtime = "nodejs";
 // This is a mutating action that must never be cached or statically rendered.
@@ -57,7 +61,12 @@ export async function POST(request: NextRequest) {
   }
 
   // --- 2. Validate against the shared schema -------------------------------
-  const parsed = estimateSchema.safeParse(raw);
+  // Built from the LIVE service areas so the accepted city list always matches
+  // the dropdown the visitor actually saw.
+  const { names: serviceAreaNames } = await getAreaGroups();
+  const parsed = makeEstimateSchema(buildCityOptions(serviceAreaNames)).safeParse(
+    raw,
+  );
   if (!parsed.success) {
     const { fieldErrors, formErrors } = z.flattenError(parsed.error);
     return NextResponse.json<ContactFailure>(
@@ -133,6 +142,7 @@ export async function POST(request: NextRequest) {
 async function deliverLead(lead: EstimateInput): Promise<boolean> {
   // No provider configured: record the lead so it isn't lost, report not-sent.
   // (Visible in server logs / hosting platform logs until a provider is added.)
+  const site = await getSite();
   console.info(
     `[contact] New estimate request for ${site.name}:\n${formatLead(lead)}`,
   );

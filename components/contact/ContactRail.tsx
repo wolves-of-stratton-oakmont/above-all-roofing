@@ -12,10 +12,14 @@
 
 import { Icon } from "@/components/Icon";
 import { Eyebrow } from "@/components/SectionHeader";
-import { site } from "@/lib/site";
-import { primaryArea, nearbyAreas } from "@/lib/serviceAreas";
+import { getSite, getAreaGroups } from "@/lib/liveConfig";
 
-export function ContactRail() {
+export async function ContactRail() {
+  const [site, { primaryArea, nearbyAreas }] = await Promise.all([
+    getSite(),
+    getAreaGroups(),
+  ]);
+
   return (
     <div className="flex flex-col gap-5">
       {/* Primary: call now. The fastest, most human path — spend copper here. */}
@@ -104,7 +108,8 @@ export function ContactRail() {
               </dt>
               <dd className="mt-1 text-sm leading-relaxed text-[var(--color-slate-600)]">
                 Based in {primaryArea.name}, {site.regionShort} — serving the{" "}
-                {site.serviceRegion}, including {nearbyAreas.slice(0, 5).map((a) => a.name).join(", ")} and
+                {site.serviceRegion}, including{" "}
+                {nearbyAreas.slice(0, 5).map((a) => a.name).join(", ")} and
                 surrounding towns.
               </dd>
             </div>

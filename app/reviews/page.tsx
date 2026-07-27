@@ -4,18 +4,22 @@ import { SectionHeader } from "@/components/SectionHeader";
 import { Button } from "@/components/Button";
 import { Icon } from "@/components/Icon";
 import { ReviewsBoard } from "@/components/reviews/ReviewsBoard";
-import { site } from "@/lib/site";
+import { getSite } from "@/lib/liveConfig";
 
-export const metadata: Metadata = {
-  title: "Reviews",
-  description:
-    "What homeowners across the Hamilton and Niagara region value about Above All Roofing — honest assessments, fair pricing, clean job sites, and roofing done right.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getSite();
+
+  return {
+    title: "Reviews",
+    description: `What homeowners across the ${site.serviceRegion} value about ${site.name} — honest assessments, fair pricing, clean job sites, and roofing done right.`,
+  };
+}
 
 // REVIEWS — Wave 2 (DALE). Renders placeholder testimonials as representative
 // reviews. Deliberately presents NO aggregate rating, NO review count, and NO
 // third-party-verification claim (see the notice + lib/testimonials.ts).
-export default function ReviewsPage() {
+export default async function ReviewsPage() {
+  const site = await getSite();
   return (
     <>
       <Section tone="slate" spacing="md">

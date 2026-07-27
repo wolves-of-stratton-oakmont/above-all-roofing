@@ -5,13 +5,16 @@ import { Button } from "@/components/Button";
 import { Icon } from "@/components/Icon";
 import { FaqAccordion } from "@/components/faq/FaqAccordion";
 import { faqs, faqCategories, type Faq } from "@/lib/faqs";
-import { site } from "@/lib/site";
+import { getSite } from "@/lib/liveConfig";
 
-export const metadata: Metadata = {
-  title: "Roofing FAQ",
-  description:
-    "Straight answers to common roofing questions for Ontario homeowners — repair vs. replacement, cost and estimates, warranties, insurance claims, attic ventilation and more.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getSite();
+
+  return {
+    title: "Roofing FAQ",
+    description: `Straight answers to common roofing questions for ${site.region} homeowners — repair vs. replacement, cost and estimates, warranties, insurance claims, attic ventilation and more.`,
+  };
+}
 
 // Stable, URL-safe anchor id for each category.
 function slugify(s: string) {
@@ -45,7 +48,8 @@ function faqJsonLd(items: Faq[]) {
 
 // FAQ — Wave 2 (DALE). Accessible accordion grouped by faqCategories + FAQPage
 // JSON-LD. Page is a server component; the accordion itself is the client part.
-export default function FaqPage() {
+export default async function FaqPage() {
+  const site = await getSite();
   const groups = groupByCategory();
 
   return (

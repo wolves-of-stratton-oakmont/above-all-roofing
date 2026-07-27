@@ -39,13 +39,13 @@ export const faqs: Faq[] = [
   {
     question: "Are you licensed and insured?",
     answer:
-      "Yes. Above All Roofing is fully insured and carries WSIB coverage for our crew. That protects you from any liability for work happening on your property. We're happy to provide proof of coverage on request.",
+      "Yes. We are fully insured and carry WSIB coverage for our crew. That protects you from any liability for work happening on your property. We're happy to provide proof of coverage on request.",
     category: "General",
   },
   {
     question: "What warranty comes with my new roof?",
     answer:
-      "You get two layers of protection. The shingle manufacturer provides a material warranty, which we register in your name, and Above All Roofing provides its own written workmanship warranty on the installation. We'll go over the specific terms of both with you before the job starts.",
+      "You get two layers of protection. The shingle manufacturer provides a material warranty, which we register in your name, and we provide our own written workmanship warranty on the installation. We'll go over the specific terms of both with you before the job starts.",
     category: "Materials & Warranty",
   },
   {

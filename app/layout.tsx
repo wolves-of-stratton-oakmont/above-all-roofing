@@ -3,7 +3,7 @@ import { Archivo, Public_Sans, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { site } from "@/lib/site";
+import { getSite } from "@/lib/liveConfig";
 
 /**
  * Fonts (next/font, self-hosted, no layout shift):
@@ -32,65 +32,71 @@ const plexMono = IBM_Plex_Mono({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(site.url),
-  title: {
-    default: `${site.name} — Roofing in ${site.primaryCity} & ${site.regionShort}`,
-    template: `%s | ${site.name}`,
-  },
-  description: site.description,
-  applicationName: site.name,
-  keywords: [
-    "roofing",
-    "roofers",
-    "roof replacement",
-    "roof repair",
-    "shingle roofing",
-    "flat roofing",
-    "eavestrough",
-    site.primaryCity,
-    "Hamilton roofing",
-    "Niagara roofing",
-    "Ontario",
-  ],
-  authors: [{ name: site.name }],
-  creator: site.name,
-  alternates: {
-    canonical: "/",
-  },
-  openGraph: {
-    type: "website",
-    locale: "en_CA",
-    url: site.url,
-    siteName: site.name,
-    title: `${site.name} — Roofing in ${site.primaryCity} & ${site.regionShort}`,
-    description: site.description,
-    images: [
-      {
-        url: site.ogImage,
-        width: 1200,
-        height: 630,
-        alt: `${site.name} — licensed, insured roofing in ${site.serviceRegion}`,
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${site.name} — Roofing in ${site.primaryCity} & ${site.regionShort}`,
-    description: site.description,
-    images: [site.ogImage],
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getSite();
+  const title = `${site.name} — Roofing in ${site.primaryCity} & ${site.regionShort}`;
 
-export default function RootLayout({
+  return {
+    metadataBase: new URL(site.url),
+    title: {
+      default: title,
+      template: `%s | ${site.name}`,
+    },
+    description: site.description,
+    applicationName: site.name,
+    keywords: [
+      "roofing",
+      "roofers",
+      "roof replacement",
+      "roof repair",
+      "shingle roofing",
+      "flat roofing",
+      "eavestrough",
+      `${site.primaryCity} roofing`,
+      `${site.primaryCity} roofers`,
+      site.region,
+    ],
+    authors: [{ name: site.name }],
+    creator: site.name,
+    alternates: {
+      canonical: "/",
+    },
+    openGraph: {
+      type: "website",
+      locale: "en_CA",
+      url: site.url,
+      siteName: site.name,
+      title,
+      description: site.description,
+      images: [
+        {
+          url: site.ogImage,
+          width: 1200,
+          height: 630,
+          alt: `${site.name} — licensed, insured roofing in the ${site.serviceRegion}`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: site.description,
+      images: [site.ogImage],
+    },
+    robots: {
+      index: true,
+      follow: true,
+    },
+  };
+}
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const site = await getSite();
+
   return (
     <html
       lang="en-CA"
@@ -104,7 +110,12 @@ export default function RootLayout({
         >
           Skip to content
         </a>
-        <Header />
+        <Header
+          name={site.name}
+          phone={site.phone}
+          serviceRegion={site.serviceRegion}
+          emergencyNote={site.emergencyNote}
+        />
         <main id="main" className="flex-1">
           {children}
         </main>

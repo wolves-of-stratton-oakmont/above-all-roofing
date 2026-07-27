@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { site } from "@/lib/site";
+import { getSite } from "@/lib/liveConfig";
 
 /**
  * robots.txt — let search engines crawl the whole public site and point them at
@@ -7,7 +7,8 @@ import { site } from "@/lib/site";
  * page worth indexing). The sitemap + host use the production domain (site.url).
  */
 
-export default function robots(): MetadataRoute.Robots {
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const site = await getSite();
   const base = site.url.replace(/\/$/, "");
 
   return {

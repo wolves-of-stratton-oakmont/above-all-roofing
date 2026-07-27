@@ -41,6 +41,96 @@ The site avoids any invented specifics (no made-up awards, "X years in business"
 
 ---
 
+## 1b. The live-config panel (white-label demos)
+
+This repo can rewrite its own company name, phone, email and service areas at
+runtime from a private page, without a redeploy. It exists so one codebase can be
+shown to a different prospect each call, already carrying their name.
+
+### ⚠️ Read this before deploying it to a real client's site
+
+**Do not set `SITE_OPS_KEY` on the production deployment of a live business.**
+
+The panel rewrites what *every* visitor worldwide sees. On a real client's public
+site, typing a prospect's name would replace that client's real name and phone
+number on their actual website — their customers would see the wrong business and
+their leads would ring someone else's phone. It would also churn their canonical
+URL, page titles and local-business structured data, which is real SEO damage.
+
+The safe arrangement is two deployments:
+
+| Deployment | `SITE_OPS_KEY` | Behaviour |
+|---|---|---|
+| The real client's site | **unset** | Panel 404s for everyone. Site renders the true details from `lib/site.ts`. Nothing to disable — it fails closed. |
+| Your demo clone(s) | set | Panel works; rebrand freely per prospect. |
+
+Because the gate fails closed on a missing or too-short key, the code is safe to
+have in the client's deployment — just never give that deployment the key.
+
+### Setup
+
+1. Generate a key. It is the only credential, so it must be long and random:
+   ```bash
+   openssl rand -hex 24
+   ```
+2. Put it in `.env.local` as `SITE_OPS_KEY` (never commit it — `.env*` is
+   gitignored).
+3. Optionally set up storage. With nothing configured, changes are written to
+   `.data/site-config.json`, which works for `npm run dev` but **does not persist
+   on Vercel or any serverless host**. For a real deployment, follow the Edge
+   Config steps in `.env.example`.
+4. Set `NEXT_PUBLIC_SITE_URL` on demo deployments so the canonical URL and
+   social-share links point at the demo, not at the original domain. On Vercel
+   this is inferred automatically if you skip it.
+
+Then open `/ops/<your-key>`. Fill in the fields, press Enter, and the change is
+live. A blank field falls back to the real `lib/site.ts` value, so clearing
+everything restores the genuine site.
+
+### How it is kept private
+
+The secret is the URL itself and lives only in the environment, never in this
+repo. `/ops` and any wrong key return ordinary 404s — indistinguishable from a
+typo, so there is nothing to probe. The page sends `noindex` both as a meta tag
+and as an `X-Robots-Tag` header, is absent from `sitemap.xml`, and sets
+`no-referrer` so the URL cannot leak through a `Referer`. It is deliberately
+**not** listed in `robots.txt`: that file is public, so a `Disallow` line would
+advertise the path's existence.
+
+### Working on it
+
+`.claude/skills/nextjs-white-label-panel/` documents the whole design and can
+retrofit the same panel onto another Next.js site. It ships two scripts:
+
+```bash
+# What would need changing on some other site (read-only)
+bash .claude/skills/nextjs-white-label-panel/scripts/audit.sh . --brand "Above All"
+
+# Confirm a rebrand is complete and the panel is properly hidden
+bash .claude/skills/nextjs-white-label-panel/scripts/verify.sh \
+  http://localhost:3000 "$SITE_OPS_KEY" \
+  --old "Above All" --old-phone 905-399-5670 \
+  --old-domain aboveallroofing.ca --new "Kestrel Roofing"
+```
+
+Architecture notes worth reading before changing the config layer:
+`lib/site.ts` is **pure** (data + derivation, no I/O) and `lib/liveConfig.ts` is
+**server-only** (reads the store). That split is what keeps `node:fs` out of the
+browser bundle — client components may import from `lib/site.ts` only. See
+`.claude/skills/nextjs-white-label-panel/references/architecture.md`.
+
+### Known gaps
+
+- **The OpenGraph image** (`public/images/og/above-all-roofing-og.jpg`) has the
+  old name, region and phone baked into the pixels, so a rebranded link still
+  unfurls with the original branding in WhatsApp/Slack. Fix: a dynamic
+  `app/opengraph-image.tsx`.
+- **Region prose** still names Hamilton/Niagara in the "local conditions"
+  section, testimonial cities and gallery captions. Fine for demos in that
+  region, wrong elsewhere. See the skill's `references/leak-checklist.md`.
+
+---
+
 ## 2. Running the site locally
 
 You'll need [Node.js](https://nodejs.org) **20.9 or newer** installed.

@@ -11,13 +11,14 @@
  * reference the business as their provider.
  */
 
-import { site } from "@/lib/site";
-import { serviceAreaNames } from "@/lib/serviceAreas";
+import { getSite, getAreaGroups } from "@/lib/liveConfig";
+import { type Site } from "@/lib/site";
 import type { Service } from "@/lib/services";
 
-const BASE = site.url.replace(/\/$/, "");
 /** Stable identifier for the business node, reused as the provider reference. */
-const ORG_ID = `${BASE}/#organization`;
+function orgId(base: string): string {
+  return `${base}/#organization`;
+}
 
 /** Map "Monday – Friday" style labels to schema.org day tokens. */
 const DAY_TOKENS: Record<string, string[]> = {
@@ -35,7 +36,7 @@ const DAY_TOKENS: Record<string, string[]> = {
  * Skips "Closed" days. Parses "7:00 AM – 6:00 PM" into 24h opens/closes.
  * Defensive: if a row doesn't parse, it's omitted rather than emitting garbage.
  */
-function openingHours() {
+function openingHours(site: Site) {
   const spec: Array<Record<string, unknown>> = [];
 
   for (const { day, time } of site.hours) {
@@ -99,11 +100,17 @@ function parseTimeRange(time: string): { opens: string; closes: string } | null 
  * RoofingContractor (a LocalBusiness subtype) for the home page.
  * areaServed lists the real towns; address carries region + city only.
  */
-export function localBusinessSchema(): Record<string, unknown> {
+export async function localBusinessSchema(): Promise<Record<string, unknown>> {
+  const [site, { names: serviceAreaNames }] = await Promise.all([
+    getSite(),
+    getAreaGroups(),
+  ]);
+  const BASE = site.url.replace(/\/$/, "");
+
   return {
     "@context": "https://schema.org",
     "@type": "RoofingContractor",
-    "@id": ORG_ID,
+    "@id": orgId(BASE),
     name: site.name,
     legalName: site.legalName,
     url: BASE,
@@ -117,7 +124,7 @@ export function localBusinessSchema(): Record<string, unknown> {
       // No fabricated street address — region + city are honest.
       addressLocality: site.primaryCity,
       addressRegion: site.regionShort,
-      addressCountry: "CA",
+      addressCountry: site.country === "Canada" ? "CA" : site.country,
     },
     geo: {
       "@type": "GeoCoordinates",
@@ -128,7 +135,7 @@ export function localBusinessSchema(): Record<string, unknown> {
       "@type": "City",
       name,
     })),
-    openingHoursSpecification: openingHours(),
+    openingHoursSpecification: openingHours(site),
     sameAs: Object.values(site.social),
   };
 }
@@ -137,7 +144,15 @@ export function localBusinessSchema(): Record<string, unknown> {
  * Service schema for a single /services/[slug] page. References the business as
  * provider via its @id; areaServed mirrors the business's coverage.
  */
-export function serviceSchema(service: Service): Record<string, unknown> {
+export async function serviceSchema(
+  service: Service,
+): Promise<Record<string, unknown>> {
+  const [site, { names: serviceAreaNames }] = await Promise.all([
+    getSite(),
+    getAreaGroups(),
+  ]);
+  const BASE = site.url.replace(/\/$/, "");
+
   return {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -150,7 +165,7 @@ export function serviceSchema(service: Service): Record<string, unknown> {
     category: "Roofing",
     provider: {
       "@type": "RoofingContractor",
-      "@id": ORG_ID,
+      "@id": orgId(BASE),
       name: site.name,
       telephone: site.phone.e164,
       url: BASE,

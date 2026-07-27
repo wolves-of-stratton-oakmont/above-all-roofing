@@ -1,9 +1,19 @@
 /**
- * Service areas for Above All Roofing — southern Ontario / Greater Golden
- * Horseshoe (area code 905). Primary city + nearby towns the crew covers.
+ * Service areas — the towns the crew covers.
  *
- * `blurb` is short copy for the Service Areas page cards. Keep it honest and
- * local; no fabricated project counts or addresses.
+ * `areaDefaults` is the real Above All Roofing coverage: southern Ontario /
+ * Greater Golden Horseshoe (area code 905), with hand-written, genuinely local
+ * blurbs. Those blurbs name real geography ("the Niagara bench", "the
+ * escarpment"), so they are only used while the control panel has NOT replaced
+ * the area list.
+ *
+ * When the panel supplies its own towns, blurbs are generated from
+ * `GENERIC_BLURBS` instead — deliberately location-agnostic sentences that read
+ * correctly for any town in any country, rotated by position so the grid never
+ * looks like the same sentence twelve times.
+ *
+ * READ IT WITH `await getServiceAreas()` from lib/liveConfig. Like lib/site.ts
+ * this module is pure — no I/O — so it stays safe to import from anywhere.
  */
 
 export type ServiceArea = {
@@ -14,7 +24,7 @@ export type ServiceArea = {
   blurb: string;
 };
 
-export const serviceAreas: ServiceArea[] = [
+export const areaDefaults: ServiceArea[] = [
   {
     name: "Stoney Creek",
     primary: true,
@@ -78,8 +88,38 @@ export const serviceAreas: ServiceArea[] = [
   },
 ];
 
-export const primaryArea = serviceAreas.find((a) => a.primary)!;
-export const nearbyAreas = serviceAreas.filter((a) => !a.primary);
+/** Blurb for the home base — the one town that gets a "we live here" line. */
+const PRIMARY_BLURB = (city: string) =>
+  `Our home base. We know ${city}'s housing stock and the weather that beats on it, because we live and work here too.`;
 
-/** Flat list of names, handy for inline "we serve X, Y, Z" copy. */
-export const serviceAreaNames = serviceAreas.map((a) => a.name);
+/**
+ * Location-agnostic blurbs for generated areas. Every sentence has to read
+ * naturally with ANY town name substituted, so none of them reference
+ * geography, climate or regional landmarks.
+ */
+const GENERIC_BLURBS = [
+  (city: string) =>
+    `Full roof replacement, repair and eavestrough service throughout ${city} and the surrounding area.`,
+  (city: string) =>
+    `Shingle, flat-roof and repair work for ${city} homes — same crew, same standards.`,
+  (city: string) =>
+    `Roofing and eavestrough across ${city}, from the first inspection to the final clean-up.`,
+  (city: string) =>
+    `Storm damage response, repairs and complete replacements for ${city} homeowners.`,
+  (city: string) =>
+    `Careful roofing for ${city} homes old and new — steep pitches, flat sections and everything between.`,
+  (city: string) =>
+    `Licensed, insured roofing throughout ${city} and the neighbourhoods around it.`,
+];
+
+/** Turn a plain list of town names into full ServiceArea records. */
+export function buildServiceAreas(names: string[]): ServiceArea[] {
+  return names.map((name, i) => ({
+    name,
+    primary: i === 0,
+    blurb:
+      i === 0
+        ? PRIMARY_BLURB(name)
+        : GENERIC_BLURBS[(i - 1) % GENERIC_BLURBS.length](name),
+  }));
+}

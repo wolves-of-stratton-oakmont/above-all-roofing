@@ -2,17 +2,26 @@ import Link from "next/link";
 import { Logo } from "./Logo";
 import { Button } from "./Button";
 import { Icon } from "./Icon";
-import { site, navLinks } from "@/lib/site";
+import { navLinks } from "@/lib/site";
+import { getSite, getAreaGroups } from "@/lib/liveConfig";
 import { services } from "@/lib/services";
-import { serviceAreaNames } from "@/lib/serviceAreas";
 
 /**
  * Site footer — the credibility + navigation anchor at the bottom of every
  * page. Dark slate band with: a final CTA, brand blurb + contact, quick links,
  * services, the service-area list, hours, and a legal/social bottom bar.
  */
-export function Footer() {
+export async function Footer() {
+  const [site, { names: serviceAreaNames }] = await Promise.all([
+    getSite(),
+    getAreaGroups(),
+  ]);
   const year = new Date().getFullYear();
+  // Only the profile links get an icon here; site.social.google is a search URL
+  // used on the reviews page, not a profile worth a footer badge.
+  const hasSocialProfiles = Boolean(
+    site.social.facebook || site.social.instagram,
+  );
 
   return (
     <footer className="bg-[var(--color-slate-900)] text-[var(--color-slate-300)]">
@@ -47,10 +56,10 @@ export function Footer() {
       <div className="container-site grid grid-cols-2 gap-x-8 gap-y-10 py-14 md:grid-cols-12">
         {/* Brand + contact */}
         <div className="col-span-2 md:col-span-4">
-          <Logo variant="onDark" />
+          <Logo name={site.name} variant="onDark" />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-[var(--color-slate-400)]">
-            Locally owned roofing for {site.serviceRegion}. Licensed, insured,
-            and backed by a written workmanship warranty.
+            Locally owned roofing for the {site.serviceRegion}. Licensed,
+            insured, and backed by a written workmanship warranty.
           </p>
 
           <ul className="mt-6 space-y-3 text-sm">
@@ -78,27 +87,34 @@ export function Footer() {
             </li>
           </ul>
 
-          {/* Social */}
-          <div className="mt-6 flex items-center gap-3">
-            <a
-              href={site.social.facebook}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Above All Roofing on Facebook"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] bg-white/5 text-[var(--color-slate-300)] transition-colors hover:bg-white/10 hover:text-[var(--color-chalk-50)]"
-            >
-              <Icon name="Facebook" size={18} />
-            </a>
-            <a
-              href={site.social.instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Above All Roofing on Instagram"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] bg-white/5 text-[var(--color-slate-300)] transition-colors hover:bg-white/10 hover:text-[var(--color-chalk-50)]"
-            >
-              <Icon name="Instagram" size={18} />
-            </a>
-          </div>
+          {/* Social — each link is omitted when no profile is configured, rather
+              than pointing at a page that doesn't belong to the company. */}
+          {hasSocialProfiles ? (
+            <div className="mt-6 flex items-center gap-3">
+              {site.social.facebook ? (
+                <a
+                  href={site.social.facebook}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${site.name} on Facebook`}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] bg-white/5 text-[var(--color-slate-300)] transition-colors hover:bg-white/10 hover:text-[var(--color-chalk-50)]"
+                >
+                  <Icon name="Facebook" size={18} />
+                </a>
+              ) : null}
+              {site.social.instagram ? (
+                <a
+                  href={site.social.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${site.name} on Instagram`}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] bg-white/5 text-[var(--color-slate-300)] transition-colors hover:bg-white/10 hover:text-[var(--color-chalk-50)]"
+                >
+                  <Icon name="Instagram" size={18} />
+                </a>
+              ) : null}
+            </div>
+          ) : null}
         </div>
 
         {/* Quick links */}
@@ -178,7 +194,7 @@ export function Footer() {
           </p>
           <p className="flex items-center gap-1.5">
             <Icon name="MapPin" size={13} className="text-[var(--color-slate-500)]" />
-            Proudly serving {site.primaryCity} &amp; the {site.serviceRegion}.
+            Proudly serving the {site.serviceRegion}.
           </p>
         </div>
       </div>

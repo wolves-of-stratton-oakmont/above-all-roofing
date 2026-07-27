@@ -2,7 +2,7 @@ import Image from "next/image";
 import { Button } from "@/components/Button";
 import { Icon } from "@/components/Icon";
 import { Reveal } from "@/components/Reveal";
-import { site } from "@/lib/site";
+import { getSite } from "@/lib/liveConfig";
 import { trustBadges } from "@/lib/trust";
 
 /**
@@ -18,7 +18,8 @@ import { trustBadges } from "@/lib/trust";
  * Layout: two columns on desktop (promise left, roof right); stacks on mobile
  * with the roof on top — which is exactly what the signature wants to say.
  */
-export function HomeHero() {
+export async function HomeHero() {
+  const site = await getSite();
   return (
     <section className="relative overflow-hidden bg-[var(--color-chalk-100)]">
       {/* faint measure-grid wash in the upper field, behind everything */}
@@ -51,10 +52,10 @@ export function HomeHero() {
           </Reveal>
 
           <Reveal as="p" delay={140} className="mt-6 max-w-xl text-lg leading-relaxed text-[var(--color-slate-500)]">
-            Locally owned, licensed and insured roofers serving {site.primaryCity},
-            Hamilton and the Niagara region. We get on the roof, give you a
-            straight answer, and install it as a complete system — then clean up
-            like we were never there.
+            Locally owned, licensed and insured roofers serving the{" "}
+            {site.serviceRegion}. We get on the roof, give you a straight
+            answer, and install it as a complete system — then clean up like we
+            were never there.
           </Reveal>
 
           <Reveal as="div" delay={210} className="mt-8 flex flex-col gap-3 sm:flex-row">

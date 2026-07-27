@@ -3,7 +3,7 @@ import { Section } from "@/components/Section";
 import { Eyebrow } from "@/components/SectionHeader";
 import { Button } from "@/components/Button";
 import { Icon } from "@/components/Icon";
-import { site } from "@/lib/site";
+import { getSite } from "@/lib/liveConfig";
 import { services } from "@/lib/services";
 
 /**
@@ -16,7 +16,8 @@ import { services } from "@/lib/services";
  * copper course-tick eyebrow). One <h1>, responsive, reduced-motion-safe
  * (no JS motion here), visible copper focus ring (global :focus-visible).
  */
-export default function NotFound() {
+export default async function NotFound() {
+  const site = await getSite();
   // A few popular destinations to recover toward.
   const quickLinks = [
     { label: "All services", href: "/services" },
