@@ -138,9 +138,17 @@ export async function saveSiteConfig(
   const savedAt = new Date().toISOString();
   const next: SiteOverrides = { ...parsed.data, updatedAt: savedAt };
 
+  // Phase timing, logged server-side. The panel feeling slow is the whole point
+  // of this feature failing, so it is worth knowing exactly which step costs
+  // what rather than guessing from a laptop's view of the API.
+  const t0 = Date.now();
+  let tWrite = 0;
+  let tRevalidate = 0;
+
   // --- 3. Persist -----------------------------------------------------------
   try {
     await writeOverrides(next);
+    tWrite = Date.now() - t0;
   } catch (err) {
     console.error("[ops] save failed:", err);
     return {
@@ -159,8 +167,10 @@ export async function saveSiteConfig(
   // That is exactly the visitor who matters here — the person being told to open
   // the link right now — so we expire immediately and let their request block
   // for the few milliseconds a re-render costs.
+  const tR0 = Date.now();
   revalidateTag(SITE_CONFIG_TAG, { expire: 0 });
   revalidatePath("/", "layout");
+  tRevalidate = Date.now() - tR0;
 
   // Rebuild every route in the background so no visitor pays the regeneration
   // cost. `after()` runs once the response has been sent, so the panel still
@@ -175,9 +185,15 @@ export async function saveSiteConfig(
   }
 
   const liveName = parsed.data.name ?? siteDefaults.name;
+  const total = Date.now() - t0;
+  console.info(
+    `[ops:timing] store-write=${tWrite}ms revalidate=${tRevalidate}ms action-total=${total}ms`,
+  );
+
   return {
     status: "saved",
     message: `Live now as ${liveName}.`,
     savedAt,
+    timingMs: total,
   };
 }

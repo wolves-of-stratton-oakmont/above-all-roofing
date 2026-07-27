@@ -307,6 +307,11 @@ export function OpsPanel({
               />
             ) : null}
             {state.message}
+            {state.timingMs !== undefined ? (
+              <span className="font-mono text-xs text-[var(--color-slate-400)]">
+                ({(state.timingMs / 1000).toFixed(2)}s server)
+              </span>
+            ) : null}
           </p>
         </form>
 

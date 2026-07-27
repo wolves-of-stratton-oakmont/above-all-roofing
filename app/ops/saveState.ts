@@ -16,6 +16,9 @@ export type SaveState = {
   fieldErrors?: Record<string, string>;
   /** ISO timestamp of the save, so the UI can show "live since". */
   savedAt?: string;
+  /** Server-side duration of the whole action, shown so slowness is measurable
+   *  in the UI instead of being argued about. */
+  timingMs?: number;
 };
 
 export const INITIAL_SAVE_STATE: SaveState = { status: "idle", message: "" };
